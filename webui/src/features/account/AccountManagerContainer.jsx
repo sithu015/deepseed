@@ -1,3 +1,4 @@
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useI18n } from '../../i18n'
 import { useAccountsData } from './useAccountsData'
 import { useAccountActions } from './useAccountActions'
@@ -10,6 +11,9 @@ import EditAccountModal from './EditAccountModal'
 
 export default function AccountManagerContainer({ config, onRefresh, onMessage, authFetch }) {
     const { t } = useI18n()
+    const navigate = useNavigate()
+    const location = useLocation()
+    const adminBase = location.pathname.startsWith('/admin') ? '/admin' : ''
     const apiFetch = authFetch || fetch
 
     const {
@@ -84,18 +88,31 @@ export default function AccountManagerContainer({ config, onRefresh, onMessage, 
                         ? (config?.env_backed ? 'border-amber-500/30 bg-amber-500/10 text-amber-600' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600')
                         : 'border-amber-500/30 bg-amber-500/10 text-amber-600'
                 }`}>
-                    <p className="font-medium">
-                        {config?.env_writeback_enabled
-                            ? (config?.env_backed
-                                ? t('accountManager.envModeWritebackPendingTitle')
-                                : t('accountManager.envModeWritebackActiveTitle'))
-                            : t('accountManager.envModeRiskTitle')}
-                    </p>
-                    <p className="mt-1 text-xs opacity-90">
-                        {config?.env_writeback_enabled
-                            ? t('accountManager.envModeWritebackDesc', { path: config?.config_path || 'config.json' })
-                            : t('accountManager.envModeRiskDesc')}
-                    </p>
+                    <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                            <p className="font-medium">
+                                {config?.env_writeback_enabled
+                                    ? (config?.env_backed
+                                        ? t('accountManager.envModeWritebackPendingTitle')
+                                        : t('accountManager.envModeWritebackActiveTitle'))
+                                    : t('accountManager.envModeRiskTitle')}
+                            </p>
+                            <p className="mt-1 text-xs opacity-90">
+                                {config?.env_writeback_enabled
+                                    ? t('accountManager.envModeWritebackDesc', { path: config?.config_path || 'config.json' })
+                                    : t('accountManager.envModeRiskDesc')}
+                            </p>
+                        </div>
+                        {!config?.env_writeback_enabled && (
+                            <button
+                                type="button"
+                                onClick={() => navigate(`${adminBase}/vercel`)}
+                                className="shrink-0 mt-0.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 transition-colors whitespace-nowrap"
+                            >
+                                {t('accountManager.envModeRiskAction')}
+                            </button>
+                        )}
+                    </div>
                 </div>
             )}
 
